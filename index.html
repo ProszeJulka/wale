@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Walentynki ❤️</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: black;
+      color: white;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    /* Spadające serca */
+    .heart {
+      position: fixed;
+      top: -10px;
+      color: red;
+      font-size: 20px;
+      animation: fall linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh);
+        opacity: 0;
+      }
+    }
+
+    /* Gra */
+    #game {
+      display: grid;
+      grid-template-columns: repeat(5, 60px);
+      grid-template-rows: repeat(5, 60px);
+      gap: 5px;
+      justify-content: center;
+      margin: 30px auto;
+    }
+
+    .cell {
+      width: 60px;
+      height: 60px;
+      background: #222;
+      border: 1px solid #555;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .cell.active {
+      background: red;
+    }
+
+    #winBtn {
+      display: none;
+      padding: 15px 30px;
+      font-size: 18px;
+      background: pink;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    /* Ekran gratulacji */
+    #finalScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: black;
+      color: pink;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    #finalScreen img {
+      width: 150px;
+      margin: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>❤️ Ułóż serce 5x5 ❤️</h1>
+  <p>Klikaj pola, aby stworzyć serduszko</p>
+
+  <div id="game"></div>
+
+  <button id="winBtn">Zobacz niespodziankę 💝</button>
+
+  <div id="finalScreen">
+    <h1>Gratulacje! 💕</h1>
+    <h2>Słodkich Walentynek!</h2>
+
+    <div>
+      <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=400&q=80" alt="Róża">
+      <img src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=400&q=80" alt="Kwiaty">
+    </div>
+
+  </div>
+
+  <script>
+    /* Spadające serca */
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = Math.random() * 20 + 10 + "px";
+      heart.style.animationDuration = Math.random() * 3 + 3 + "s";
+
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 6000);
+    }
+
+    setInterval(createHeart, 300);
+
+
+    /* Gra 5x5 */
+    const game = document.getElementById("game");
+    const winBtn = document.getElementById("winBtn");
+    const finalScreen = document.getElementById("finalScreen");
+
+    // Wzór serca (1 = czerwone pole)
+    const heartPattern = [
+      0,1,0,1,0,
+      1,1,1,1,1,
+      1,1,1,1,1,
+      0,1,1,1,0,
+      0,0,1,0,0
+    ];
+
+    const cells = [];
+
+    for (let i = 0; i < 25; i++) {
+      const cell = document.createElement("div");
+      cell.classList.add("cell");
+
+      cell.addEventListener("click", () => {
+        cell.classList.toggle("active");
+        checkWin();
+      });
+
+      game.appendChild(cell);
+      cells.push(cell);
+    }
+
+    function checkWin() {
+      let correct = true;
+
+      for (let i = 0; i < 25; i++) {
+        const isActive = cells[i].classList.contains("active") ? 1 : 0;
+
+        if (isActive !== heartPattern[i]) {
+          correct = false;
+          break;
+        }
+      }
+
+      if (correct) {
+        winBtn.style.display = "inline-block";
+      }
+    }
+
+    winBtn.addEventListener("click", () => {
+      document.body.innerHTML = "";
+      finalScreen.style.display = "flex";
+      document.body.appendChild(finalScreen);
+    });
+  </script>
+
+</body>
+</html>
